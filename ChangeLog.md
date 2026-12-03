@@ -1,8 +1,8 @@
 # Braindrop ChangeLog
 
-## Unreleased
+## v1.1.2
 
-**Released: WiP**
+**Released: 2026-12-03**
 
 - Fixed the potential for duplicate IDs being downloaded from the
   raindrop.io API. ([#210](https://github.com/davep/braindrop/pull/210))
