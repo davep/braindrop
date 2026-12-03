@@ -313,6 +313,7 @@ class API:
             raise self.Error(f"{collection} is not a valid collection ID")
         page = 0
         raindrops: list[Raindrop] = []
+        seen_raindrops: set[int] = set()
         if count_update is None:
 
             def gndn(_: int) -> None:
@@ -338,7 +339,13 @@ class API:
                 await sleep(limit.retry_after)
                 continue
             if data:
-                raindrops += [Raindrop.from_json(raindrop) for raindrop in data]
+                # The API can return duplicates, so we need to filter them
+                # out. See https://github.com/davep/braindrop/issues/209 for
+                # more context.
+                for raindrop in (Raindrop.from_json(raindrop) for raindrop in data):
+                    if raindrop.identity not in seen_raindrops:
+                        seen_raindrops.add(raindrop.identity)
+                        raindrops.append(raindrop)
                 count_update(len(raindrops))
                 page += 1
             else:
